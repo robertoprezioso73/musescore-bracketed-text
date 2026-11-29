@@ -13,12 +13,13 @@ Demo video: [media/bracketed_text_plugin_demo.mp4](media/bracketed_text_plugin_d
 - **Boxed**: line above and below.
 - **None**: plain text in the same hand-written font.
 
-The bracket always fits the length of the text: the plugin uses the real letter widths of the font to place the line segments, so the line is continuous and never sticks out past the closing bracket. Barlines are hidden behind the whole bracket, not only behind the letters.
+The bracket always fits the length of the text: the plugin uses the real letter widths (and kerning) of the font to place the line segments, so the line is continuous and never sticks out past the closing bracket. Barlines are hidden behind the whole bracket, not only behind the letters.
 
 ## Requirements
 
 - MuseScore Studio 4.6 or later (Mac, Windows, Linux).
-- The free font **Finale Broadway Legacy Text** by MakeMusic, released under the SIL Open Font License. It is part of the MakeMusic font pack, available here: [MakeMusic Fonts and Licensing Information](https://makemusic.zendesk.com/hc/en-us/articles/1500013053461). If Finale was ever installed on your computer, you probably already have it.
+- Nothing else: the plugin uses **Finale Broadway Text**, which is included in MuseScore Studio.
+- If **Finale Broadway Legacy Text** by MakeMusic is installed on your computer, the plugin uses it instead (it has the classic "Broadway Copyist" look with small caps). It is free, released under the SIL Open Font License, and part of the MakeMusic font pack: [MakeMusic Fonts and Licensing Information](https://makemusic.zendesk.com/hc/en-us/articles/1500013053461).
 
 ## Installation
 
@@ -39,6 +40,6 @@ You can also choose the size, bold, staff or system text, and above or below the
 
 ## License
 
-GPL v3. The font is not included: it belongs to MakeMusic and is distributed under the SIL Open Font License.
+GPL v3. No font is included in this repository: the Finale fonts belong to MakeMusic and are distributed under the SIL Open Font License.
 
 Author: Roberto Prezioso
