@@ -2,15 +2,17 @@
 //  Bracketed Text - plugin for MuseScore Studio 4.6+
 //
 //  Creates hand-written "jazz style" labels such as (Intro), (Synth. Solo),
-//  (Vamp till cue), using the bracket characters of Finale Broadway Legacy Text:
+//  (Vamp till cue), using the bracket characters of Finale Broadway Text,
+//  the hand-written text font included in MuseScore Studio:
 //    - line above: the text sits under a line joining the brackets at the top
 //    - line below: the text sits over a line joining the brackets at the bottom
 //    - boxed: line above and below
 //
 //  The bracket is built from the font's special characters (opening bracket,
-//  zero-width line segments, closing bracket), as in Finale. The plugin adds
-//  a line segment after every letter except the last ones, so the line is
-//  continuous and does not stick out past the closing bracket.
+//  zero-width line segments, closing bracket), as in Finale. The plugin uses
+//  the real letter widths and kerning of the font to decide where to insert
+//  the line segments, so the line is continuous and does not stick out past
+//  the closing bracket.
 //
 //  License: GPL v3
 //=============================================================================
@@ -22,7 +24,7 @@ import MuseScore 3.0
 
 MuseScore {
     id: plugin
-    version: "6.2"
+    version: "7.0"
     title: "Bracketed Text"
     description: qsTr("Creates hand-written jazz-style bracketed text, such as (Intro) or (Vamp till cue), with a line above, a line below, or both, joining the brackets.")
     categoryCode: "composing-arranging-tools"
@@ -37,29 +39,14 @@ MuseScore {
     // invisible padding (in spaces) around the text, so that it also covers the bracket
     readonly property real framePadding: 0.3
 
-    // Two fonts can draw the brackets, with the same special characters:
-    //   - "Finale Broadway Legacy Text" (MakeMusic, free): used when it is installed;
-    //   - "Finale Broadway Text": included in MuseScore Studio, used otherwise.
+    // The brackets are drawn with the special characters of "Finale Broadway Text",
+    // the hand-written text font included in MuseScore Studio.
     // Measurements in font units (1000 = 1 em), read from the font files:
     //   start:    opening bracket with its own line; adv = advance, lineEnd = where its line ends
     //   end:      closing bracket; lineStart = where its line starts (left of its origin),
     //             rmax = how far right a line segment may go before it sticks out
     //   segs:     zero-width line segments; l / r = how far left / right of the insertion point they reach
     readonly property var profiles: ({
-        "legacy": {
-            fontName: "Finale Broadway Legacy Text",
-            frames: {
-                "top":    { start: "", adv: 313, lineEnd: 724, end: "", lineStart: -270, rmax: 80,
-                            segs: [ { c: "", l: -10, r: 419 }, { c: "", l: -10, r: 555 } ] },
-                "bottom": { start: "", adv: 313, lineEnd: 724, end: "", lineStart: -270, rmax: 80,
-                            segs: [ { c: "", l: -10, r: 1045 } ] },
-                "box":    { start: "", adv: 313, lineEnd: 906, end: "", lineStart: -360, rmax: 120,
-                            segs: [ { c: "", l: -10, r: 419 }, { c: "", l: -10, r: 699 } ] }
-            },
-            advances: ({32:244,33:214,34:476,35:450,36:325,37:474,38:491,39:264,40:305,41:380,42:260,43:344,44:212,45:330,46:212,47:458,48:494,49:488,50:540,51:520,52:574,53:474,54:489,55:481,56:421,57:447,58:212,59:220,60:489,61:352,62:479,63:322,64:404,65:427,66:472,67:467,68:441,69:389,70:356,71:516,72:436,73:227,74:396,75:436,76:312,77:548,78:463,79:423,80:409,81:490,82:423,83:378,84:427,85:410,86:418,87:556,88:467,89:401,90:383,91:142,92:444,93:343,94:498,95:501,96:333,97:329,98:365,99:352,100:325,101:289,102:263,103:387,104:328,105:188,106:299,107:331,108:244,109:421,110:362,111:328,112:304,113:366,114:317,115:285,116:317,117:338,118:323,119:421,120:336,121:299,122:296,123:207,124:410,125:268,126:539,160:244,161:214,162:467,163:338,164:512,165:401,166:190,167:449,168:333,169:654,170:336,171:833,172:477,174:637,175:833,176:404,177:344,178:294,179:280,180:333,181:356,182:647,183:250,184:333,185:263,186:328,187:636,188:636,189:636,190:636,191:322,192:427,193:427,194:427,195:427,196:427,197:427,198:599,199:476,200:387,201:387,202:387,203:387,204:268,205:258,206:285,207:316,208:443,209:521,210:423,211:423,212:423,213:423,214:423,215:474,216:423,217:418,218:418,219:418,220:418,221:401,222:409,223:569,224:329,225:329,226:329,227:329,228:329,229:334,230:449,231:365,232:294,233:298,234:294,235:294,236:223,237:214,238:240,239:298,240:495,241:378,242:334,243:347,244:329,245:347,246:338,247:341,248:328,249:329,250:329,251:334,252:334,253:299,254:495,255:312,260:427,261:329,262:467,263:352,280:389,281:298,305:188,306:565,307:434,321:311,322:244,323:463,324:362,338:610,339:483,346:378,347:285,352:378,353:285,376:427,377:383,378:296,379:383,380:296,8216:188,8217:188,8220:365,8221:365,8211:430,8212:718,8230:614}),
-            kerning: ({}),
-            spaceAdvance: 244
-        },
         "text": {
             fontName: "Finale Broadway Text",
             frames: {
@@ -76,10 +63,9 @@ MuseScore {
         }
     })
 
-    // the font profile to use: Legacy when installed, otherwise the one included in MuseScore
+    // the font included in MuseScore Studio
     function currentProfile() {
-        var fams = Qt.fontFamilies()
-        return fams.indexOf(profiles.legacy.fontName) >= 0 ? profiles.legacy : profiles.text
+        return profiles.text
     }
 
     function esc(s) {
