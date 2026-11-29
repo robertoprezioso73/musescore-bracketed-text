@@ -22,7 +22,7 @@ import MuseScore 3.0
 
 MuseScore {
     id: plugin
-    version: "6.0"
+    version: "6.2"
     title: "Bracketed Text"
     description: qsTr("Creates hand-written jazz-style bracketed text, such as (Intro) or (Vamp till cue), with a line above, a line below, or both, joining the brackets.")
     categoryCode: "composing-arranging-tools"
@@ -235,6 +235,26 @@ MuseScore {
         return true
     }
 
+    // reads the dialog and inserts the text; closes the window if it worked
+    function insertAndClose() {
+        var kind = kindTop.checked ? "top" : (kindBottom.checked ? "bottom" : (kindBox.checked ? "box" : "none"))
+        if (apply(textField.text, kind, sizeBox.value, boldBox.checked, systemType.checked, posBelow.checked))
+            quit()
+    }
+
+    // Return / Enter anywhere in the window works like the Insert button
+    Shortcut {
+        sequences: ["Return", "Enter"]
+        context: Qt.WindowShortcut
+        onActivated: plugin.insertAndClose()
+    }
+    // Esc works like the Close button
+    Shortcut {
+        sequence: "Escape"
+        context: Qt.WindowShortcut
+        onActivated: plugin.quit()
+    }
+
     Rectangle {
         anchors.fill: parent
         color: "#f4f4f4"
@@ -250,7 +270,23 @@ MuseScore {
                 Layout.fillWidth: true
                 placeholderText: qsTr("e.g. Intro, Synth. Solo, Vamp till cue")
                 focus: true
-                onAccepted: applyButton.clicked()
+                // Return / Enter inserts the text and closes the window
+                onAccepted: plugin.insertAndClose()
+                Keys.priority: Keys.BeforeItem
+                Keys.onPressed: function(event) {
+                    if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                        event.accepted = true
+                        plugin.insertAndClose()
+                    } else if (event.key === Qt.Key_Escape) {
+                        event.accepted = true
+                        plugin.quit()
+                    }
+                }
+                Keys.onShortcutOverride: function(event) {
+                    // tell MuseScore that this field handles Return / Enter itself
+                    if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Escape)
+                        event.accepted = true
+                }
             }
 
             Label { text: qsTr("Bracket"); font.bold: true; color: "#222" }
@@ -290,12 +326,7 @@ MuseScore {
                     id: applyButton
                     text: qsTr("Insert")
                     highlighted: true
-                    onClicked: {
-                        var kind = kindTop.checked ? "top" : (kindBottom.checked ? "bottom" : (kindBox.checked ? "box" : "none"))
-                        if (plugin.apply(textField.text, kind, sizeBox.value, boldBox.checked,
-                                         systemType.checked, posBelow.checked))
-                            plugin.quit()
-                    }
+                    onClicked: plugin.insertAndClose()
                 }
             }
         }
