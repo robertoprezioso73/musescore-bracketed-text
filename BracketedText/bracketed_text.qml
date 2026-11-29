@@ -24,7 +24,7 @@ import MuseScore 3.0
 
 MuseScore {
     id: plugin
-    version: "7.0"
+    version: "7.2"
     title: "Bracketed Text"
     description: qsTr("Creates hand-written jazz-style bracketed text, such as (Intro) or (Vamp till cue), with a line above, a line below, or both, joining the brackets.")
     categoryCode: "composing-arranging-tools"
@@ -53,7 +53,7 @@ MuseScore {
                 "top":    { start: "", adv: 269, lineEnd: 724, end: "", lineStart: -270, rmax: 47,
                             segs: [ { c: "", l: -10, r: 475 }, { c: "", l: -10, r: 700 } ] },
                 "bottom": { start: "", adv: 302, lineEnd: 724, end: "", lineStart: -270, rmax: 88,
-                            segs: [ { c: "", l: -126, r: 929 } ] },
+                            segs: [ { c: "", l: -126, r: 929 }, { c: "", l: -10, r: 1266 } ], minLeft: 280 },
                 "box":    { start: "", adv: 277, lineEnd: 913, end: "", lineStart: -307, rmax: 77,
                             segs: [ { c: "", l: -10, r: 420 }, { c: "", l: -10, r: 716 } ] }
             },
@@ -62,6 +62,9 @@ MuseScore {
             spaceAdvance: 242
         }
     })
+
+    // how much two consecutive line pieces must overlap (font units)
+    readonly property int minOverlap: 40
 
     // the font included in MuseScore Studio
     function currentProfile() {
@@ -87,7 +90,7 @@ MuseScore {
     // pad = extra space (font units) before the closing bracket.
     // Returns, for each position (0 = right after the start, k = after the k-th letter),
     // the segment characters to insert there, or null if it cannot be done with this pad.
-    function planSegments(P, chars, F, pad) {
+    function planSegments(P, chars, F, pad, overlap) {
         var bounds = [F.adv]
         var x = F.adv
         for (var i = 0; i < chars.length; ++i) {
@@ -110,7 +113,11 @@ MuseScore {
                 var p = bounds[k]
                 for (var s = 0; s < F.segs.length; ++s) {
                     var seg = F.segs[s]
-                    if (p + seg.l > covered)
+                    // segments must overlap a little, or a thin white seam shows where they meet
+                    if (p + seg.l > covered - overlap)
+                        continue
+                    // no piece may start under the curve of the opening bracket
+                    if (F.minLeft !== undefined && p + seg.l < F.minLeft)
                         continue
                     var r = p + seg.r
                     if (r <= limit && r > covered && (!best || r > best.r))
@@ -137,10 +144,17 @@ MuseScore {
     }
 
     function framedText(P, chars, F, size) {
+        // prefer a generous overlap between line pieces; accept less only when needed
         var plan = null, pad = 0
-        for (pad = 0; pad <= 2000 && !plan; pad += 10)
-            plan = planSegments(P, chars, F, pad)
-        pad -= 10
+        var overlaps = [minOverlap, minOverlap / 2, 0]
+        for (var o = 0; o < overlaps.length && !plan; ++o) {
+            var maxPad = (o === overlaps.length - 1) ? 2000 : 300
+            for (pad = 0; pad <= maxPad; pad += 10) {
+                plan = planSegments(P, chars, F, pad, overlaps[o])
+                if (plan)
+                    break
+            }
+        }
         if (!plan)
             return F.start + chars.map(esc).join("") + F.end
         var out = F.start + plan[0]
