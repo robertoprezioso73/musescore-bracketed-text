@@ -18,8 +18,7 @@ The bracket always fits the length of the text: the plugin uses the real letter 
 ## Requirements
 
 - MuseScore Studio 4.6 or later (Mac, Windows, Linux).
-- Nothing else: the plugin uses **Finale Broadway Text**, which is included in MuseScore Studio.
-- If **Finale Broadway Legacy Text** by MakeMusic is installed on your computer, the plugin uses it instead (it has the classic "Broadway Copyist" look with small caps). It is free, released under the SIL Open Font License, and part of the MakeMusic font pack: [MakeMusic Fonts and Licensing Information](https://makemusic.zendesk.com/hc/en-us/articles/1500013053461).
+- Nothing else: the plugin uses **Finale Broadway Text**, the hand-written text font by MakeMusic that is included in MuseScore Studio.
 
 ## Installation
 
@@ -40,6 +39,6 @@ You can also choose the size, bold, staff or system text, and above or below the
 
 ## License
 
-GPL v3. No font is included in this repository: the Finale fonts belong to MakeMusic and are distributed under the SIL Open Font License.
+GPL v3. No font is included in this repository: Finale Broadway Text belongs to MakeMusic, is distributed under the SIL Open Font License and is already part of MuseScore Studio.
 
 Author: Roberto Prezioso
